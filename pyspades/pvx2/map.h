@@ -44,9 +44,10 @@ struct MapBuf {
     #define MapApi static inline
 #endif
 
-/* Base data access */
+/* Coordinates */
 MapApi long map_to_xy(int x, int y);
 
+/* Base data access */
 MapApi MapCol map_get_col_xy(struct MapBuf *, long      xy);
 MapApi MapCol map_get_col   (struct MapBuf *, int x, int y);
 MapApi void   map_set_col_xy(struct MapBuf *, long      xy, MapCol val);
@@ -219,14 +220,18 @@ static const unsigned long long bittbl[65] = {
 };
 #undef B
 
+
 /*
- * Base data access
+ * Coordinates
  */
 MapApi long map_to_xy(int x, int y) {
     map_affirm_x_y();
     return y * MAP_X + x;
 }
 
+/*
+ * Base data access
+ */
 MapApi MapCol map_get_col_xy(struct MapBuf * map, long xy) {
     map_affirm_xy();
     return map->solidbuf[xy];
@@ -306,6 +311,7 @@ MapApi void map_create_range_xy(struct MapBuf * map, long xy, int z, long len) {
     );
 }
 
+/* Make voxels from z to z + len (exclusive) solid. */
 MapApi void map_create_range(struct MapBuf * map, int x, int y, int z, long len) {
     map_affirm_x_y_z_len();
     map_create_range_xy(map, map_to_xy(x, y), z, len);
@@ -328,6 +334,7 @@ MapApi void map_destroy_range_xy(struct MapBuf * map, long xy, int z, long len) 
     );
 }
 
+/* Make voxels from z to z + len (exclusive) nonsolid. */
 MapApi void map_destroy_range(struct MapBuf * map, int x, int y, int z, long len) {
     map_affirm_x_y_z_len();
     map_destroy_range_xy(map, map_to_xy(x, y), z, len);
@@ -351,6 +358,7 @@ MapApi MapCol map_is_solid_range_xy(struct MapBuf * map, long xy, int z, long le
     return col_shr(map_get_col_xy(map, xy), z) & bittbl[len];
 }
 
+/* Return bitmask of solid voxels from z to z + len (exclusive). */
 MapApi MapCol map_is_solid_range(struct MapBuf * map, int x, int y, int z, long len) {
     map_affirm_x_y_z_len();
     return map_is_solid_range_xy(map, map_to_xy(x, y), z, len);
@@ -371,6 +379,7 @@ MapApi int map_count_solids_xy(struct MapBuf * map, long xy, int z) {
     return map_col_ctz(~map_get_col_xy(map, xy) >> z, MAP_Z);
 }
 
+/* Return number of consecutive solid voxels from z until bottom of map. */
 MapApi int map_count_solids(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
     return map_count_solids_xy(map, map_to_xy(x, y), z);
@@ -381,6 +390,7 @@ MapApi int map_count_nonsolids_xy(struct MapBuf * map, long xy, int z) {
     return map_col_ctz(map_get_col_xy(map, xy) >> z, MAP_Z - z);
 }
 
+/* Return number of consecutive nonsolid voxels from z until bottom of map. */
 MapApi int map_count_nonsolids(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
     return map_count_nonsolids_xy(map, map_to_xy(x, y), z);
@@ -391,6 +401,8 @@ MapApi int map_get_floor_xy(struct MapBuf * map, long xy, int z) {
     return z + map_count_nonsolids_xy(map, xy, z);
 }
 
+/* Return z of first solid voxel greater than or equal to z,
+   or MAP_Z if none. */
 MapApi int map_get_floor(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
     return map_get_floor_xy(map, map_to_xy(x, y), z);
@@ -401,6 +413,7 @@ MapApi int map_get_top_xy(struct MapBuf * map, long xy) {
     return map_col_ctz(map_get_col_xy(map, xy), MAP_Z);
 }
 
+/* Return z of solid voxel with smallest z, or MAP_Z if none. */
 MapApi int map_get_top(struct MapBuf * map, int x, int y) {
     map_affirm_x_y();
     return map_get_top_xy(map, map_to_xy(x, y));
