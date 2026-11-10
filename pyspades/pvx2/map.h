@@ -391,7 +391,7 @@ MapPur int map_is_solid(struct MapBuf * map, int x, int y, int z) {
 
 MapPur int map_count_solids_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
-    return map_col_ctz(~map_get_col_xy(map, xy) >> z, MAP_Z);
+    return map_col_ctz(~(map_get_col_xy(map, xy) >> z), MAP_Z);
 }
 
 /* Return number of consecutive solid voxels from z until bottom of map. */
