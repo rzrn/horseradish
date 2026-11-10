@@ -180,7 +180,7 @@ MapPur int map_get_top       (struct MapBuf *, int x, int y);
 #else
     #define D64 0x03F79D71B4CB0A89ULL
 
-    MapCon int map_col_ctz(MapCol x, int y) {
+    MapPur int map_col_ctz(MapCol x, int y) {
         // https://en.wikipedia.org/wiki/Find_first_set#CTZ
         // https://web.archive.org/web/20200109231233/https://www.chessprogramming.org/BitScan#With_separated_LS1B
 
@@ -208,7 +208,7 @@ MapPur int map_get_top       (struct MapBuf *, int x, int y);
         return x == 0 ? y : __builtin_clzll(x);
     }
 #else
-    MapCon int map_col_clz(MapCol x, int y) {
+    MapPur int map_col_clz(MapCol x, int y) {
         // https://en.wikipedia.org/wiki/Find_first_set#CLZ
 
         x |= x >> 1;
