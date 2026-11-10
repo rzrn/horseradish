@@ -25,7 +25,7 @@
     #define unlikely(x) 0
 #endif
 
-MapMut void write_colors(unsigned char ** dst, struct MapBuf * map, int xy, int z, int endz) {
+MapSetApi void write_colors(unsigned char ** dst, struct MapBuf * map, int xy, int z, int endz) {
     for (; z <= endz; z++) {
         memcpy(*dst, map_get_color_xy(map, xy, z), 3);
         (*dst)[3] = 0;
