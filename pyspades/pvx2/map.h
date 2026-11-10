@@ -38,61 +38,76 @@ struct MapBuf {
     #define map_has_attribute(x) __has_attribute(x)
 #endif
 
+/* Mutates one or more pointer args */
 #if map_has_attribute(always_inline)
-    #define MapApi static inline __attribute__((always_inline))
+    #define MapMut static inline __attribute__((always_inline))
 #else
-    #define MapApi static inline
+    #define MapMut static inline
+#endif
+
+/* Reads from one or more pointer args */
+#if map_has_attribute(pure)
+    #define MapPur MapMut __attribute__((pure))
+#else
+    #define MapPur MapMut
+#endif
+
+/* Dereferences no pointer args */
+#if map_has_attribute(const)
+    #define MapCon MapMut __attribute__((const))
+#else
+    #define MapCon MapMut
 #endif
 
 /* Coordinates */
-MapApi long map_to_xy(int x, int y);
+MapCon long map_to_xy(int x, int y);
 
 /* Base data access */
-MapApi MapCol map_get_col_xy(struct MapBuf *, long      xy);
-MapApi MapCol map_get_col   (struct MapBuf *, int x, int y);
-MapApi void   map_set_col_xy(struct MapBuf *, long      xy, MapCol val);
-MapApi void   map_set_col   (struct MapBuf *, int x, int y, MapCol val);
+MapPur MapCol map_get_col_xy(struct MapBuf *, long      xy);
+MapPur MapCol map_get_col   (struct MapBuf *, int x, int y);
+MapMut void   map_set_col_xy(struct MapBuf *, long      xy, MapCol val);
+MapMut void   map_set_col   (struct MapBuf *, int x, int y, MapCol val);
 
-MapApi unsigned char * map_get_color_xy(struct MapBuf *, long      xy, int z);
-MapApi unsigned char * map_get_color   (struct MapBuf *, int x, int y, int z);
+MapPur unsigned char * map_get_color_xy(struct MapBuf *, long      xy, int z);
+MapPur unsigned char * map_get_color   (struct MapBuf *, int x, int y, int z);
 
-MapApi void map_set_color_xy(
+MapMut void map_set_color_xy(
     struct MapBuf *, long      xy, int z, const void * colors, long len
 );
-MapApi void map_set_color(
+MapMut void map_set_color(
     struct MapBuf *, int x, int y, int z, const void * colors, long len
 );
 
 /* Whole-map solidity manipulation */
-MapApi void map_clear(struct MapBuf *);
-MapApi void map_copy (struct MapBuf *, const struct MapBuf *);
+MapMut void map_clear(struct MapBuf *);
+MapMut void map_copy (struct MapBuf *, const struct MapBuf *);
 
 /* Column solidity manipulation */
-MapApi void map_create_range_xy (struct MapBuf *, long      xy, int z, long len);
-MapApi void map_create_range    (struct MapBuf *, int x, int y, int z, long len);
-MapApi void map_create_xy       (struct MapBuf *, long      xy, int z);
-MapApi void map_create          (struct MapBuf *, int x, int y, int z);
+MapMut void map_create_range_xy (struct MapBuf *, long      xy, int z, long len);
+MapMut void map_create_range    (struct MapBuf *, int x, int y, int z, long len);
+MapMut void map_create_xy       (struct MapBuf *, long      xy, int z);
+MapMut void map_create          (struct MapBuf *, int x, int y, int z);
 
-MapApi void map_destroy_range_xy(struct MapBuf *, long      xy, int z, long len);
-MapApi void map_destroy_range   (struct MapBuf *, int x, int y, int z, long len);
-MapApi void map_destroy_xy      (struct MapBuf *, long      xy, int z);
-MapApi void map_destroy         (struct MapBuf *, int x, int y, int z);
+MapMut void map_destroy_range_xy(struct MapBuf *, long      xy, int z, long len);
+MapMut void map_destroy_range   (struct MapBuf *, int x, int y, int z, long len);
+MapMut void map_destroy_xy      (struct MapBuf *, long      xy, int z);
+MapMut void map_destroy         (struct MapBuf *, int x, int y, int z);
 
 /* Column solidity querying */
-MapApi MapCol map_is_solid_range_xy (struct MapBuf *, long      xy, int z, long len);
-MapApi MapCol map_is_solid_range    (struct MapBuf *, int x, int y, int z, long len);
-MapApi int    map_is_solid_xy       (struct MapBuf *, long      xy, int z);
-MapApi int    map_is_solid          (struct MapBuf *, int x, int y, int z);
+MapPur MapCol map_is_solid_range_xy (struct MapBuf *, long      xy, int z, long len);
+MapPur MapCol map_is_solid_range    (struct MapBuf *, int x, int y, int z, long len);
+MapPur int    map_is_solid_xy       (struct MapBuf *, long      xy, int z);
+MapPur int    map_is_solid          (struct MapBuf *, int x, int y, int z);
 
-MapApi int    map_count_solids_xy   (struct MapBuf *, long      xy, int z);
-MapApi int    map_count_solids      (struct MapBuf *, int x, int y, int z);
-MapApi int    map_count_nonsolids_xy(struct MapBuf *, long      xy, int z);
-MapApi int    map_count_nonsolids   (struct MapBuf *, int x, int y, int z);
+MapPur int    map_count_solids_xy   (struct MapBuf *, long      xy, int z);
+MapPur int    map_count_solids      (struct MapBuf *, int x, int y, int z);
+MapPur int    map_count_nonsolids_xy(struct MapBuf *, long      xy, int z);
+MapPur int    map_count_nonsolids   (struct MapBuf *, int x, int y, int z);
 
-MapApi int map_get_floor_xy(struct MapBuf *, long      xy, int z);
-MapApi int map_get_floor   (struct MapBuf *, int x, int y, int z);
-MapApi int map_get_top_xy  (struct MapBuf *, long      xy);
-MapApi int map_get_top     (struct MapBuf *, int x, int y);
+MapPur int map_get_floor_xy(struct MapBuf *, long      xy, int z);
+MapPur int map_get_floor   (struct MapBuf *, int x, int y, int z);
+MapPur int map_get_top_xy  (struct MapBuf *, long      xy);
+MapPur int map_get_top     (struct MapBuf *, int x, int y);
 
 #include <stdlib.h>
 #include <string.h>
@@ -132,7 +147,7 @@ MapApi int map_get_top     (struct MapBuf *, int x, int y);
     #define H01 0x0101010101010101LLU
 
     // We assume that `x` fits into 64 bits
-    MapApi int map_col_popcnt(MapCol x) {
+    MapCon int map_col_popcnt(MapCol x) {
         // https://en.wikipedia.org/wiki/Hamming_weight#Efficient_implementation
         x -= (x >> 1) & M1;
         x = (x & M2) + ((x >> 2) & M2);
@@ -149,13 +164,13 @@ MapApi int map_get_top     (struct MapBuf *, int x, int y);
 #if map_has_builtin(__builtin_ctzg)
     #define map_col_ctz(x, y) __builtin_ctzg(x, y)
 #elif map_has_builtin(__builtin_ctzll)
-    MapApi int map_col_ctz(MapCol x, int y) {
+    MapCon int map_col_ctz(MapCol x, int y) {
         return x == 0 ? y : __builtin_ctzll(x);
     }
 #else
     #define D64 0x03F79D71B4CB0A89ULL
 
-    MapApi int map_col_ctz(MapCol x, int y) {
+    MapCon int map_col_ctz(MapCol x, int y) {
         // https://en.wikipedia.org/wiki/Find_first_set#CTZ
         // https://web.archive.org/web/20200109231233/https://www.chessprogramming.org/BitScan#With_separated_LS1B
 
@@ -179,11 +194,11 @@ MapApi int map_get_top     (struct MapBuf *, int x, int y);
 #if map_has_builtin(__builtin_clzg)
     #define map_col_clz(x, y) __builtin_clzg(x, y)
 #elif map_has_builtin(__builtin_clzll)
-    MapApi int map_col_clz(MapCol x, int y) {
+    MapCon int map_col_clz(MapCol x, int y) {
         return x == 0 ? y : __builtin_clzll(x);
     }
 #else
-    MapApi int map_col_clz(MapCol x, int y) {
+    MapCon int map_col_clz(MapCol x, int y) {
         // https://en.wikipedia.org/wiki/Find_first_set#CLZ
 
         x |= x >> 1;
@@ -224,7 +239,7 @@ static const unsigned long long bittbl[65] = {
 /*
  * Coordinates
  */
-MapApi long map_to_xy(int x, int y) {
+MapCon long map_to_xy(int x, int y) {
     map_affirm_x_y();
     return y * MAP_X + x;
 }
@@ -232,37 +247,37 @@ MapApi long map_to_xy(int x, int y) {
 /*
  * Base data access
  */
-MapApi MapCol map_get_col_xy(struct MapBuf * map, long xy) {
+MapPur MapCol map_get_col_xy(struct MapBuf * map, long xy) {
     map_affirm_xy();
     return map->solidbuf[xy];
 }
 
-MapApi MapCol map_get_col(struct MapBuf * map, int x, int y) {
+MapPur MapCol map_get_col(struct MapBuf * map, int x, int y) {
     map_affirm_x_y();
     return map_get_col_xy(map, map_to_xy(x, y));
 }
 
-MapApi void map_set_col_xy(struct MapBuf * map, long xy, MapCol val) {
+MapMut void map_set_col_xy(struct MapBuf * map, long xy, MapCol val) {
     map_affirm_xy();
     map->solidbuf[xy] = val;
 }
 
-MapApi void map_set_col(struct MapBuf * map, int x, int y, MapCol val) {
+MapMut void map_set_col(struct MapBuf * map, int x, int y, MapCol val) {
     map_affirm_x_y();
     map_set_col_xy(map, map_to_xy(x, y), val);
 }
 
-MapApi unsigned char * map_get_color_xy(struct MapBuf * map, long xy, int z) {
+MapPur unsigned char * map_get_color_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
     return map->colorbuf + (xy * MAP_Z + z) * 3;
 }
 
-MapApi unsigned char * map_get_color(struct MapBuf * map, int x, int y, int z) {
+MapPur unsigned char * map_get_color(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
     return map_get_color_xy(map, map_to_xy(x, y), z);
 }
 
-MapApi void map_set_color_xy(
+MapMut void map_set_color_xy(
     struct MapBuf * map, long xy, int z, const void * colors, long len
 ) {
     /* Affirming z seems to hurt more than it helps here. */
@@ -275,7 +290,7 @@ MapApi void map_set_color_xy(
     );
 }
 
-MapApi void map_set_color(
+MapMut void map_set_color(
     struct MapBuf * map, int x, int y, int z, const void * colors, long len
 ) {
     map_affirm_x_y();
@@ -290,11 +305,11 @@ MapApi void map_set_color(
 /*
  * Whole-map solidity manipulation
  */
-MapApi void map_clear(struct MapBuf * map) {
+MapMut void map_clear(struct MapBuf * map) {
     memset(map->solidbuf, 0, sizeof(MapCol) * MAP_XY);
 }
 
-MapApi void map_copy(struct MapBuf * dst, const struct MapBuf * src) {
+MapMut void map_copy(struct MapBuf * dst, const struct MapBuf * src) {
     memcpy(dst->solidbuf, src->solidbuf, sizeof(dst->solidbuf));
 
     if (dst->colorbuf != NULL && src->colorbuf != NULL)
@@ -304,7 +319,7 @@ MapApi void map_copy(struct MapBuf * dst, const struct MapBuf * src) {
 /*
  * Column solidity manipulation
  */
-MapApi void map_create_range_xy(struct MapBuf * map, long xy, int z, long len) {
+MapMut void map_create_range_xy(struct MapBuf * map, long xy, int z, long len) {
     map_affirm_xy_z_len();
     map_set_col_xy(map, xy,
         map_get_col_xy(map, xy) | col_shl(bittbl[len], z)
@@ -312,22 +327,22 @@ MapApi void map_create_range_xy(struct MapBuf * map, long xy, int z, long len) {
 }
 
 /* Make voxels from z to z + len (exclusive) solid. */
-MapApi void map_create_range(struct MapBuf * map, int x, int y, int z, long len) {
+MapMut void map_create_range(struct MapBuf * map, int x, int y, int z, long len) {
     map_affirm_x_y_z_len();
     map_create_range_xy(map, map_to_xy(x, y), z, len);
 }
 
-MapApi void map_create_xy(struct MapBuf * map, long xy, int z) {
+MapMut void map_create_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
     map_create_range_xy(map, xy, z, 1);
 }
 
-MapApi void map_create(struct MapBuf * map, int x, int y, int z) {
+MapMut void map_create(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
     map_create_range(map, x, y, z, 1);
 }
 
-MapApi void map_destroy_range_xy(struct MapBuf * map, long xy, int z, long len) {
+MapMut void map_destroy_range_xy(struct MapBuf * map, long xy, int z, long len) {
     map_affirm_xy_z_len();
     map_set_col_xy(map, xy,
         map_get_col_xy(map, xy) & ~col_shl(bittbl[len], z)
@@ -335,17 +350,17 @@ MapApi void map_destroy_range_xy(struct MapBuf * map, long xy, int z, long len) 
 }
 
 /* Make voxels from z to z + len (exclusive) nonsolid. */
-MapApi void map_destroy_range(struct MapBuf * map, int x, int y, int z, long len) {
+MapMut void map_destroy_range(struct MapBuf * map, int x, int y, int z, long len) {
     map_affirm_x_y_z_len();
     map_destroy_range_xy(map, map_to_xy(x, y), z, len);
 }
 
-MapApi void map_destroy_xy(struct MapBuf * map, long xy, int z) {
+MapMut void map_destroy_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
     map_destroy_range_xy(map, xy, z, 1);
 }
 
-MapApi void map_destroy(struct MapBuf * map, int x, int y, int z) {
+MapMut void map_destroy(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
     map_destroy_range(map, x, y, z, 1);
 }
@@ -353,68 +368,68 @@ MapApi void map_destroy(struct MapBuf * map, int x, int y, int z) {
 /*
  * Column solidity querying
  */
-MapApi MapCol map_is_solid_range_xy(struct MapBuf * map, long xy, int z, long len) {
+MapPur MapCol map_is_solid_range_xy(struct MapBuf * map, long xy, int z, long len) {
     map_affirm_xy_z_len();
     return col_shr(map_get_col_xy(map, xy), z) & bittbl[len];
 }
 
 /* Return bitmask of solid voxels from z to z + len (exclusive). */
-MapApi MapCol map_is_solid_range(struct MapBuf * map, int x, int y, int z, long len) {
+MapPur MapCol map_is_solid_range(struct MapBuf * map, int x, int y, int z, long len) {
     map_affirm_x_y_z_len();
     return map_is_solid_range_xy(map, map_to_xy(x, y), z, len);
 }
 
-MapApi int map_is_solid_xy(struct MapBuf * map, long xy, int z) {
+MapPur int map_is_solid_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
     return map_is_solid_range_xy(map, xy, z, 1);
 }
 
-MapApi int map_is_solid(struct MapBuf * map, int x, int y, int z) {
+MapPur int map_is_solid(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
     return map_is_solid_range(map, x, y, z, 1);
 }
 
-MapApi int map_count_solids_xy(struct MapBuf * map, long xy, int z) {
+MapPur int map_count_solids_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
     return map_col_ctz(~map_get_col_xy(map, xy) >> z, MAP_Z);
 }
 
 /* Return number of consecutive solid voxels from z until bottom of map. */
-MapApi int map_count_solids(struct MapBuf * map, int x, int y, int z) {
+MapPur int map_count_solids(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
     return map_count_solids_xy(map, map_to_xy(x, y), z);
 }
 
-MapApi int map_count_nonsolids_xy(struct MapBuf * map, long xy, int z) {
+MapPur int map_count_nonsolids_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
     return map_col_ctz(map_get_col_xy(map, xy) >> z, MAP_Z - z);
 }
 
 /* Return number of consecutive nonsolid voxels from z until bottom of map. */
-MapApi int map_count_nonsolids(struct MapBuf * map, int x, int y, int z) {
+MapPur int map_count_nonsolids(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
     return map_count_nonsolids_xy(map, map_to_xy(x, y), z);
 }
 
-MapApi int map_get_floor_xy(struct MapBuf * map, long xy, int z) {
+MapPur int map_get_floor_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
     return z + map_count_nonsolids_xy(map, xy, z);
 }
 
 /* Return z of first solid voxel greater than or equal to z,
    or MAP_Z if none. */
-MapApi int map_get_floor(struct MapBuf * map, int x, int y, int z) {
+MapPur int map_get_floor(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
     return map_get_floor_xy(map, map_to_xy(x, y), z);
 }
 
-MapApi int map_get_top_xy(struct MapBuf * map, long xy) {
+MapPur int map_get_top_xy(struct MapBuf * map, long xy) {
     map_affirm_xy();
     return map_col_ctz(map_get_col_xy(map, xy), MAP_Z);
 }
 
 /* Return z of solid voxel with smallest z, or MAP_Z if none. */
-MapApi int map_get_top(struct MapBuf * map, int x, int y) {
+MapPur int map_get_top(struct MapBuf * map, int x, int y) {
     map_affirm_x_y();
     return map_get_top_xy(map, map_to_xy(x, y));
 }
