@@ -102,15 +102,15 @@ MapGetApi MapCol map_is_solid_range   (struct MapBuf *, int x, int y, int z, lon
 MapGetApi int    map_is_solid_xy      (struct MapBuf *, long      xy, int z);
 MapGetApi int    map_is_solid         (struct MapBuf *, int x, int y, int z);
 
-MapGetApi int    map_count_solids_xy   (struct MapBuf *, long      xy, int z);
-MapGetApi int    map_count_solids      (struct MapBuf *, int x, int y, int z);
-MapGetApi int    map_count_nonsolids_xy(struct MapBuf *, long      xy, int z);
-MapGetApi int    map_count_nonsolids   (struct MapBuf *, int x, int y, int z);
+MapGetApi int    map_countl_solids_xy   (struct MapBuf *, long      xy, int z);
+MapGetApi int    map_countl_solids      (struct MapBuf *, int x, int y, int z);
+MapGetApi int    map_countl_nonsolids_xy(struct MapBuf *, long      xy, int z);
+MapGetApi int    map_countl_nonsolids   (struct MapBuf *, int x, int y, int z);
 
-MapGetApi int    map_r_count_solids_xy   (struct MapBuf *, long      xy, int z);
-MapGetApi int    map_r_count_solids      (struct MapBuf *, int x, int y, int z);
-MapGetApi int    map_r_count_nonsolids_xy(struct MapBuf *, long      xy, int z);
-MapGetApi int    map_r_count_nonsolids   (struct MapBuf *, int x, int y, int z);
+MapGetApi int    map_countr_solids_xy   (struct MapBuf *, long      xy, int z);
+MapGetApi int    map_countr_solids      (struct MapBuf *, int x, int y, int z);
+MapGetApi int    map_countr_nonsolids_xy(struct MapBuf *, long      xy, int z);
+MapGetApi int    map_countr_nonsolids   (struct MapBuf *, int x, int y, int z);
 
 MapGetApi int map_get_col_top_xy(struct MapBuf *, long      xy, int z);
 MapGetApi int map_get_col_top   (struct MapBuf *, int x, int y, int z);
@@ -411,29 +411,29 @@ MapGetApi int map_is_solid(struct MapBuf * map, int x, int y, int z) {
     return map_is_solid_range(map, x, y, z, 1);
 }
 
-MapGetApi int map_count_solids_xy(struct MapBuf * map, long xy, int z) {
+MapGetApi int map_countl_solids_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
     return map_col_ctz(~(map_get_col_xy(map, xy) >> z), MAP_Z);
 }
 
 /* Return number of consecutive solid voxels from z until bottom of map. */
-MapGetApi int map_count_solids(struct MapBuf * map, int x, int y, int z) {
+MapGetApi int map_countl_solids(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
-    return map_count_solids_xy(map, map_to_xy(x, y), z);
+    return map_countl_solids_xy(map, map_to_xy(x, y), z);
 }
 
-MapGetApi int map_count_nonsolids_xy(struct MapBuf * map, long xy, int z) {
+MapGetApi int map_countl_nonsolids_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
     return map_col_ctz(map_get_col_xy(map, xy) >> z, MAP_Z - z);
 }
 
 /* Return number of consecutive nonsolid voxels from z until bottom of map. */
-MapGetApi int map_count_nonsolids(struct MapBuf * map, int x, int y, int z) {
+MapGetApi int map_countl_nonsolids(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
-    return map_count_nonsolids_xy(map, map_to_xy(x, y), z);
+    return map_countl_nonsolids_xy(map, map_to_xy(x, y), z);
 }
 
-MapGetApi int map_r_count_solids_xy(struct MapBuf * map, long xy, int z) {
+MapGetApi int map_countr_solids_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
     return map_col_clz(
         ~(map_get_col_xy(map, xy) << ((MAP_Z - 1) - z)),
@@ -442,12 +442,12 @@ MapGetApi int map_r_count_solids_xy(struct MapBuf * map, long xy, int z) {
 }
 
 /* Return number of consecutive solid voxels from z until top of map. */
-MapGetApi int map_r_count_solids(struct MapBuf * map, int x, int y, int z) {
+MapGetApi int map_countr_solids(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
-    return map_r_count_solids_xy(map, map_to_xy(x, y), z);
+    return map_countr_solids_xy(map, map_to_xy(x, y), z);
 }
 
-MapGetApi int map_r_count_nonsolids_xy(struct MapBuf * map, long xy, int z) {
+MapGetApi int map_countr_nonsolids_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
     return map_col_clz(
         map_get_col_xy(map, xy) << ((MAP_Z - 1) - z),
@@ -456,15 +456,15 @@ MapGetApi int map_r_count_nonsolids_xy(struct MapBuf * map, long xy, int z) {
 }
 
 /* Return number of consecutive nonsolid voxels from z until top of map. */
-MapGetApi int map_r_count_nonsolids(struct MapBuf * map, int x, int y, int z) {
+MapGetApi int map_countr_nonsolids(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
-    return map_r_count_nonsolids_xy(map, map_to_xy(x, y), z);
+    return map_countr_nonsolids_xy(map, map_to_xy(x, y), z);
 }
 
 MapGetApi int map_get_col_top_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
 
-    int solids = map_r_count_solids_xy(map, xy, z);
+    int solids = map_countr_solids_xy(map, xy, z);
     int excl_solids = solids - 1;
 
     /* TODO: gcc 16.2 will generate different (branching) code here
@@ -485,7 +485,7 @@ MapGetApi int map_get_col_top(struct MapBuf * map, int x, int y, int z) {
 
 MapGetApi int map_get_floor_xy(struct MapBuf * map, long xy, int z) {
     map_affirm_xy_z();
-    return z + map_count_nonsolids_xy(map, xy, z);
+    return z + map_countl_nonsolids_xy(map, xy, z);
 }
 
 /* Return z of first solid voxel greater than or equal to z,
