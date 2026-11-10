@@ -97,20 +97,27 @@ MapMut void map_destroy_xy      (struct MapBuf *, long      xy, int z);
 MapMut void map_destroy         (struct MapBuf *, int x, int y, int z);
 
 /* Column solidity querying */
-MapPur MapCol map_is_solid_range_xy (struct MapBuf *, long      xy, int z, long len);
-MapPur MapCol map_is_solid_range    (struct MapBuf *, int x, int y, int z, long len);
-MapPur int    map_is_solid_xy       (struct MapBuf *, long      xy, int z);
-MapPur int    map_is_solid          (struct MapBuf *, int x, int y, int z);
+MapPur MapCol map_is_solid_range_xy(struct MapBuf *, long      xy, int z, long len);
+MapPur MapCol map_is_solid_range   (struct MapBuf *, int x, int y, int z, long len);
+MapPur int    map_is_solid_xy      (struct MapBuf *, long      xy, int z);
+MapPur int    map_is_solid         (struct MapBuf *, int x, int y, int z);
 
 MapPur int    map_count_solids_xy   (struct MapBuf *, long      xy, int z);
 MapPur int    map_count_solids      (struct MapBuf *, int x, int y, int z);
 MapPur int    map_count_nonsolids_xy(struct MapBuf *, long      xy, int z);
 MapPur int    map_count_nonsolids   (struct MapBuf *, int x, int y, int z);
 
-MapPur int map_get_floor_xy(struct MapBuf *, long      xy, int z);
-MapPur int map_get_floor   (struct MapBuf *, int x, int y, int z);
-MapPur int map_get_top_xy  (struct MapBuf *, long      xy);
-MapPur int map_get_top     (struct MapBuf *, int x, int y);
+MapPur int    map_r_count_solids_xy   (struct MapBuf *, long      xy, int z);
+MapPur int    map_r_count_solids      (struct MapBuf *, int x, int y, int z);
+MapPur int    map_r_count_nonsolids_xy(struct MapBuf *, long      xy, int z);
+MapPur int    map_r_count_nonsolids   (struct MapBuf *, int x, int y, int z);
+
+MapPur int map_get_col_top_xy(struct MapBuf *, long      xy, int z);
+MapPur int map_get_col_top   (struct MapBuf *, int x, int y, int z);
+MapPur int map_get_floor_xy  (struct MapBuf *, long      xy, int z);
+MapPur int map_get_floor     (struct MapBuf *, int x, int y, int z);
+MapPur int map_get_top_xy    (struct MapBuf *, long      xy);
+MapPur int map_get_top       (struct MapBuf *, int x, int y);
 
 #include <stdlib.h>
 #include <string.h>
@@ -424,6 +431,56 @@ MapPur int map_count_nonsolids_xy(struct MapBuf * map, long xy, int z) {
 MapPur int map_count_nonsolids(struct MapBuf * map, int x, int y, int z) {
     map_affirm_x_y_z();
     return map_count_nonsolids_xy(map, map_to_xy(x, y), z);
+}
+
+MapPur int map_r_count_solids_xy(struct MapBuf * map, long xy, int z) {
+    map_affirm_xy_z();
+    return map_col_clz(
+        ~(map_get_col_xy(map, xy) << ((MAP_Z - 1) - z)),
+        z + 1
+    );
+}
+
+/* Return number of consecutive solid voxels from z until top of map. */
+MapPur int map_r_count_solids(struct MapBuf * map, int x, int y, int z) {
+    map_affirm_x_y_z();
+    return map_r_count_solids_xy(map, map_to_xy(x, y), z);
+}
+
+MapPur int map_r_count_nonsolids_xy(struct MapBuf * map, long xy, int z) {
+    map_affirm_xy_z();
+    return map_col_clz(
+        map_get_col_xy(map, xy) << ((MAP_Z - 1) - z),
+        z + 1
+    );
+}
+
+/* Return number of consecutive nonsolid voxels from z until top of map. */
+MapPur int map_r_count_nonsolids(struct MapBuf * map, int x, int y, int z) {
+    map_affirm_x_y_z();
+    return map_r_count_nonsolids_xy(map, map_to_xy(x, y), z);
+}
+
+MapPur int map_get_col_top_xy(struct MapBuf * map, long xy, int z) {
+    map_affirm_xy_z();
+
+    int solids = map_r_count_solids_xy(map, xy, z);
+    int excl_solids = solids - 1;
+
+    /* TODO: gcc 16.2 will generate different (branching) code here
+     * (clang 23.1.0 generates identical code) -- better or worse?
+     *
+     * return z - (solids == 0 ? 0 : excl_solids);
+     */
+
+    return z - (excl_solids == -1 ? 0 : excl_solids);
+}
+
+/* Return z of last consecutive solid voxel less than or equal to z,
+   or z if z is nonsolid. */
+MapPur int map_get_col_top(struct MapBuf * map, int x, int y, int z) {
+    map_affirm_x_y_z();
+    return map_get_col_top_xy(map, map_to_xy(x, y), z);
 }
 
 MapPur int map_get_floor_xy(struct MapBuf * map, long xy, int z) {
