@@ -60,7 +60,10 @@ struct MapBuf {
 #endif
 
 /* Coordinates */
-MapCon long map_to_xy(int x, int y);
+MapCon long map_to_xy  (         int   x, int   y);
+MapMut void map_from_xy(long xy, int * x, int * y);
+
+MapCon int map_in_bounds(int x, int y, int z);
 
 /* Base data access */
 MapPur MapCol map_get_col_xy(struct MapBuf *, long      xy);
@@ -242,6 +245,18 @@ static const unsigned long long bittbl[65] = {
 MapCon long map_to_xy(int x, int y) {
     map_affirm_x_y();
     return y * MAP_X + x;
+}
+
+MapMut void map_from_xy(long xy, int * x, int * y) {
+    map_affirm_xy();
+    *x = xy % MAP_X;
+    *y = xy / MAP_X;
+}
+
+MapCon int map_in_bounds(int x, int y, int z) {
+    return x >= 0 && x < MAP_X
+        && y >= 0 && y < MAP_Y
+        && z >= 0 && z < MAP_Z;
 }
 
 /*
