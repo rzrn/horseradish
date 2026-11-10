@@ -200,3 +200,5 @@ int vxl_stream_read(struct VXLStream * stream, const void * src, size_t nbytes) 
 
     return 1;
 }
+
+#undef check
