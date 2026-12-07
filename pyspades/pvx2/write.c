@@ -27,7 +27,7 @@
 
 MapSetApi void write_colors(unsigned char ** dst, struct MapBuf * map, int xy, int z, int endz) {
     for (; z <= endz; z++) {
-        memcpy(*dst, map_get_color_xy(map, xy, z), 3);
+        memcpy(*dst, map_get_color_xy(map, xy, z), 4);
         (*dst)[3] = 0;
 
         *dst += 4;

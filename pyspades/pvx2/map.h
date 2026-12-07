@@ -335,7 +335,7 @@ MapSetApi void map_copy(struct MapBuf * dst, const struct MapBuf * src) {
     memcpy(dst->solidbuf, src->solidbuf, sizeof(dst->solidbuf));
 
     if (dst->colorbuf != NULL && src->colorbuf != NULL)
-        memcpy(dst->colorbuf, src->colorbuf, 3 * MAP_XYZ);
+        memcpy(dst->colorbuf, src->colorbuf, 3 * MAP_XYZ + 1);
 }
 
 /*

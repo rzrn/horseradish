@@ -105,7 +105,7 @@ cdef class VXLData:
         with nogil:
             self.mapbuf   = <MapBuf *> calloc(1, sizeof(MapBuf))
             self.cullbuf  = <CullBuf *> calloc(1, sizeof(CullBuf))
-            self.colorbuf = <unsigned char *> malloc(3 * MAP_XYZ)
+            self.colorbuf = <unsigned char *> malloc(3 * MAP_XYZ + 1)
 
             self.mapbuf.colorbuf = self.colorbuf
 
